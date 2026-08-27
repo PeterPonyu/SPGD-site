@@ -51,8 +51,28 @@ function walk(dir) {
   }
 }
 
+function collectHtml(dir, acc) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) collectHtml(p, acc);
+    else if (entry.name.endsWith('.html')) acc.push(p);
+  }
+  return acc;
+}
+
 if (existsSync(out)) {
   walk(out);
+  // G13: every page, not just the landing. A workbench path reaches an export
+  // through a copied error message or a stray code sample, and those land on
+  // an inner route more often than on index.html.
+  for (const file of collectHtml(out, [])) {
+    const body = readFileSync(file, 'utf8');
+    const hit = body.match(/\/home\/[A-Za-z0-9._-]+/);
+    if (hit) {
+      console.error(`FAIL G13: local absolute path ${hit[0]} in ${file}`);
+      failed += 1;
+    }
+  }
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
   if (basePath) {
     // G10: media asset URLs must carry the Pages basePath (next/image
