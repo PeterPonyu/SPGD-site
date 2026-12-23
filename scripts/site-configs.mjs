@@ -122,7 +122,7 @@ export const SITE_CONFIGS = {
       'Spot-level cell-type composition across openST, MERFISH, and STARmap substrates.',
     primaryClaim:
       'This public leaf describes the object only. It does not host article figures or numeric results.',
-    archiveDoi: '10.5281/zenodo.21869991',
+    archiveDoi: '10.5281/zenodo.21869990',
     siteUrl: 'https://peterponyu.github.io/SPGD-site/',
     mediaSource: '',
     heroFigure: null,

@@ -42,7 +42,7 @@ export const BADGES = {
   } satisfies BadgeConfig,
   archive: {
     label: 'Archive',
-    href: 'https://doi.org/10.5281/zenodo.21869991',
+    href: 'https://doi.org/10.5281/zenodo.21869990',
     enabled: true,
   } satisfies BadgeConfig,
   articleDoi: {
