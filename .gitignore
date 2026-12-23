@@ -1,6 +1,4 @@
 node_modules/
-.next/
-out/
 
 # Credentials / environment
 .env
@@ -45,11 +43,6 @@ id_rsa
 *.h5ad
 /submission/
 
-# Unpublished figures — do not re-track on this public leaf
+# Figures of the study do not belong on the public site
 public/media/
 docs/media/
-
-# Derived: tsc incremental cache, and a hand dump of PAGE_BINDINGS that
-# nothing reads. src/lib/site.ts is the binding source of truth.
-tsconfig.tsbuildinfo
-unique-pages.json

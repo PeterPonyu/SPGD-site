@@ -6,20 +6,14 @@ on:
       - "pages-gateway-tests/**"
       - ".github/workflows/laps-gateway-tests.yml"
       - ".github/workflows/pages.yml"
-      - "src/**"
-      - "public/**"
-      - "package.json"
-      - "next.config.mjs"
+      - "docs/**"
   push:
     branches: [main]
     paths:
       - "pages-gateway-tests/**"
       - ".github/workflows/laps-gateway-tests.yml"
       - ".github/workflows/pages.yml"
-      - "src/**"
-      - "public/**"
-      - "package.json"
-      - "next.config.mjs"
+      - "docs/**"
   workflow_dispatch:
   workflow_run:
     workflows:
@@ -58,7 +52,7 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install chromium --with-deps
 
-      - name: Run SPGD-site landing policy suite
+      - name: Run the page tests
         run: npm test
 
       - name: Upload Playwright report

@@ -1,53 +1,25 @@
 # SPGD-site
 
-Public site leaf for a spatial spot-composition object: the cell-type mix
-inside each spatial spot, across openST, MERFISH, and STARmap substrates.
+The public page of SPGD, a method that estimates how much of each cell type lies in a spot of a spatial transcriptomics slide.
 
-- Live: https://peterponyu.github.io/SPGD-site/
-- Repository: https://github.com/PeterPonyu/SPGD-site
-- Software archive: https://doi.org/10.5281/zenodo.21869990
+- Page: https://peterponyu.github.io/SPGD-site/
+- Code and result tables: https://doi.org/10.5281/zenodo.21869990 (CC BY 4.0)
 
-This is not a published article and has no article DOI. The archive above is
-the software.
+SPGD has no article yet. Please cite the archive.
 
-## What is deployed
+## The site
 
-The deployed artifact is a static HTML export of a Next.js app. There is no
-server and no API: GitHub Pages serves the exported directory as files. Five
-routes are exported, one page each.
+The folder `docs/` is the site: plain HTML, CSS and JavaScript, nothing to build. `.github/workflows/pages.yml` checks it and uploads it.
 
-| Route | Page | What it says |
-| --- | --- | --- |
-| `/` | Home | The object: spot-level composition, and the axes it moves along |
-| `/results/` | Mix | Composition across platform, compartment, and donor — maps are not served |
-| `/methods/` | Protocol | How composition is estimated under a zero-tuning budget |
-| `/evidence/` | Substrates | Platform, compartment, and donor as axes, not a rank table |
-| `/claims/` | Limits | Falsifiers for the object; no numeric locks live here |
+| File | What it is |
+| --- | --- |
+| `docs/index.html`, `docs/site.css` | the page |
+| `docs/tissue.js` | computes and draws a made-up piece of colon wall and the spots on it |
+| `docs/slide.js` | the lens, the flow from genes to cell types, the spot sizes, and the sum to be undone by hand |
+| `docs/methods/`, `evidence/`, `results/`, `claims/` | old addresses; each forwards to its section of the page |
+| `docs/theme.js` | the light or dark choice, shared by all sites of peterponyu.github.io |
+| `docs/fonts/` | subsets of Cooper Hewitt (renamed) and Libre Franklin with their licence |
 
-## Repository layout
+All pictures on the page are computed in the browser from random numbers. They are drawings, not data.
 
-```
-src/app/            one directory per route, plus layout.tsx and globals.css
-src/lib/site.ts     every string that names the object, the URLs, and the badges
-scripts/post-export.mjs     writes .nojekyll so Pages serves _next/
-scripts/verify-export.mjs   checks the export
-scripts/site-configs.mjs    shared config used when scaffolding a leaf
-scripts/scaffold-portal.mjs generates a new leaf from those configs
-.github/workflows/pages.yml builds on push to main and deploys this leaf only
-```
-
-`src/lib/site.ts` is the single place where the object is named, including the
-badge row: `Code` and `Article DOI` are deliberately disabled there with the
-reason recorded, so the site cannot advertise a link that does not resolve.
-
-## Build and verify locally
-
-```bash
-NEXT_PUBLIC_BASE_PATH=/SPGD-site npm ci && npm run build && npm run verify
-```
-
-`npm run build` writes `out/`. `npm run verify` checks the exported routes, asset
-paths and texts.
-
-CI runs the same three commands, so a push that fails verification does not
-deploy.
+To see it: `python3 -m http.server 8000 -d docs`, then open http://127.0.0.1:8000/. `pages-gateway-tests/` holds the browser tests.

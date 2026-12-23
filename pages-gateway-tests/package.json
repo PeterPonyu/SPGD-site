@@ -1,8 +1,8 @@
 {
-  "name": "spgd-site-pages-landing-tests",
+  "name": "spgd-site-page-tests",
   "version": "1.0.0",
   "private": true,
-  "description": "Browser policy gate for the SPGD-site GitHub Pages code leaf",
+  "description": "Browser tests of the SPGD page: links, privacy, accessibility",
   "type": "module",
   "scripts": {
     "test": "playwright test",
