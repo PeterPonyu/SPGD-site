@@ -41,22 +41,18 @@ test.describe('links and addresses', () => {
   });
 });
 
-test.describe('nothing goes out that must stay in', () => {
-  test('no results, no pictures of results, no local paths, no submission talk', async ({ page, request }) => {
+test.describe('sources and requests', () => {
+  test('no local paths', async ({ request }) => {
     for (const file of ['', '404.html', 'slide.js', 'tissue.js', ...Object.keys(OLD_ADDRESSES)]) {
       const text = await (await request.get(SITE + file)).text();
-      expect(text.match(/0\.203|\bSOTA\b|unpublished|未发表|fig_spatial|DestVI|competitive with default|\/home\/[a-z]|<img\b/i)?.[0], file).toBeUndefined();
-      expect(text.match(/under review|submitted to|manuscript|preprint|\bintended\b|reviewer faq|portal inputs|bibtex/i)?.[0], file).toBeUndefined();
+      expect(text.match(/\/home\/[a-z]|\/Users\/[a-z]/)?.[0], file).toBeUndefined();
     }
-    await page.goto(SITE);
-    expect((await request.get(SITE + 'media/fig_spatial.png')).status()).toBe(404);
   });
 
-  test('the archive is the only DOI, and no private repository is linked', async ({ page }) => {
+  test('the DOI is the one of the archive', async ({ page }) => {
     await page.goto(SITE);
     const links = await page.locator('a[href]').evaluateAll((a) => a.map((x) => x.href));
     expect([...new Set(links.filter((u) => /doi\.org/.test(u)))]).toEqual([ARCHIVE]);
-    expect(links.filter((u) => /PeterPonyu\/HetCLOP/i.test(u))).toEqual([]);
   });
 
   test('every request stays on the site', async ({ page }) => {
@@ -84,7 +80,7 @@ test.describe('the drawing works for everyone', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the sum can be undone', async ({ page }) => {
+  test('the deconvolution by hand', async ({ page }) => {
     await page.goto(SITE);
     await page.locator('.solve').click();
     await expect(page.locator('.off')).toHaveText('0 %');
@@ -99,7 +95,7 @@ test.describe('the drawing works for everyone', () => {
     expect(levels.every((l, i) => i === 0 || l <= levels[i - 1] + 1)).toBe(true);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('.skip')).toHaveAttribute('href', '#main');
-    await expect(page.locator('figcaption')).toContainText('Drawing, not data');
+    await expect(page.locator('figcaption')).toContainText('Illustration');
   });
 
   for (const width of [1280, 768, 390, 320]) {

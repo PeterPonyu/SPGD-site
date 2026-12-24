@@ -1,9 +1,9 @@
-/* The page: the lens on the tissue, the flow from genes to cell types, the spot sizes, and the sum to be undone by hand. */
+/* The page: the lens on the tissue, the flow from genes to cell types, the spot sizes, and the deconvolution by hand. */
 (() => {
 'use strict';
 const { W: WIDE, TYPES, SIZES, cells, lay, section, path, oval } = Tissue, { min, max, abs, round, hypot, atan2, sin, cos } = Math;
 const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)], pc = (v) => round(v * 100) + ' %';
-// twelve genes commonly used to tell these cells apart; the levels are made up and add up to 1 for every type
+// twelve genes commonly used to tell these cells apart; the levels are simulated and add up to 1 for every type
 const LEVEL = [[30, 36, 3, 14, 0, 0, 4, 0, 5, 0, 8, 0], [23, 3, 36, 30, 0, 0, 0, 0, 5, 0, 3, 0], [0, 0, 0, 0, 36, 34, 3, 6, 21, 0, 0, 0], [0, 0, 0, 0, 14, 0, 36, 35, 11, 4, 0, 0], [0, 0, 0, 0, 0, 0, 4, 0, 34, 36, 18, 8], [0, 0, 0, 0, 0, 0, 0, 0, 16, 12, 36, 36]].map((r) => r.map((v) => v / 100)), TOP = .36;
 const sumOf = (share) => LEVEL[0].map((_, i) => share.reduce((t, q, k) => t + q * LEVEL[k][i], 0));
 const box = $('.slide'), back = $('.slide-section'), front = $('.slide-lens'), flow = $('.flow canvas'), pad = document.createElement('canvas'), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -52,7 +52,7 @@ function go(q, still) {
   // the lens takes the place around the spot that needs the least pushing to stay on the slide
   const c = [-.75, -2.4, .75, 2.4, -1.57, 0, 3.14, 1.57].map((t, i) => { const u = x + far * cos(t), v = y + far * sin(t), a = min(w - R - 8, max(R + 8, u)), b = min(h - R - 6, max(R + 6, v)); return { cx: a, cy: b, bad: hypot(a - u, b - v) * 3 + i * 4 + (now ? hypot(a - now.cx, b - now.cy) * .5 : 0) }; }).sort((a, b) => a.bad - b.bad)[0];
   aim = { x: q.x, y: q.y, cx: c.cx, cy: c.cy, share: q.share }; if (!now || still || calm.matches) { now = { ...aim }; drawLens(); drawFlow(); } else if (!raf) raf = requestAnimationFrame(step);
-  $('.told').textContent = `${q.cells} ${q.cells === 1 ? 'cell lies' : 'cells lie'} on this ${S.d} µm spot.`; $$('.types button').forEach((r, k) => { r.firstElementChild.textContent = pc(q.share[k]); r.classList.toggle('none', q.share[k] < .005); }); target();
+  $('.told').textContent = `${q.cells} ${q.cells === 1 ? 'cell' : 'cells'} on this ${S.d} µm spot.`; $$('.types button').forEach((r, k) => { r.firstElementChild.textContent = pc(q.share[k]); r.classList.toggle('none', q.share[k] < .005); }); target();
 }
 const nearest = (x, y, ok) => { let best = 1e9, n = null; for (const q of S.spots) { const d = hypot(q.x - x, q.y - y); if (d < best && ok(q)) { best = d; n = q; } } return n; };
 const seen = (q) => px(q.x) > S.d / 2 * s && px(q.x) < w - 4 && py(q.y) > 0 && py(q.y) < h;
@@ -63,10 +63,10 @@ $$('.types button').forEach((r, k) => r.addEventListener('click', () => { pick =
 
 /* ---------- the spot sizes ---------- */
 $$('.sizes label').forEach((r, i) => { const Z = SIZES[i];
-  setTimeout(() => { const m = lay(Z).mix; r.querySelectorAll('u').forEach((u, n) => { u.style.flexGrow = m[n]; u.hidden = m[n] < .004; }); r.querySelector('small').textContent = `Of these spots ${pc(m[0])} hold one type, ${pc(m[1])} two, ${pc(m[2])} three, ${pc(m[3])} four or more.`; }, 60 + 40 * i);
+  setTimeout(() => { const m = lay(Z).mix; r.querySelectorAll('u').forEach((u, n) => { u.style.flexGrow = m[n]; u.hidden = m[n] < .004; }); r.querySelector('small').textContent = `Spots with one cell type: ${pc(m[0])}; two: ${pc(m[1])}; three: ${pc(m[2])}; four or more: ${pc(m[3])}.`; }, 60 + 40 * i);
   r.querySelector('input').addEventListener('change', () => { const { x, y } = spot; S = lay(Z); go(nearest(x, y, seen), true); say(); }); });
 
-/* ---------- the sum, undone by hand ---------- */
+/* ---------- the deconvolution by hand ---------- */
 const knobs = $$('.knobs input'), rows = $$('.against li'); let want = [], long = 250, turn = 0;
 rows.forEach((r) => { for (let k = 0; k < 6; k++) r.lastElementChild.append(document.createElement('u')); });
 function weigh() {

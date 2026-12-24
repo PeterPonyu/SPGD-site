@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SPGD: which cell types share a spot</title>
-<meta name="description" content="A spot of a spatial transcriptomics slide reports the RNA of all cells under it as one sum. SPGD estimates how much of each cell type is in it.">
+<title>SPGD: cell-type deconvolution of spatial transcriptomics</title>
+<meta name="description" content="SPGD estimates the cell-type composition of capture spots in spatial transcriptomics from reference expression profiles, without training.">
 <link rel="canonical" href="https://peterponyu.github.io/SPGD-site/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SPGD: which cell types share a spot">
-<meta property="og:description" content="Move a lens over a drawn tissue section and see what a capture spot adds up, and what a deconvolution method has to find.">
+<meta property="og:title" content="SPGD: cell-type deconvolution of spatial transcriptomics">
+<meta property="og:description" content="An interactive tissue section with capture spots, the deconvolution model, and the code with result tables.">
 <meta property="og:url" content="https://peterponyu.github.io/SPGD-site/">
 <meta property="og:image" content="https://peterponyu.github.io/SPGD-site/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,7 +23,7 @@
 <a class="skip" href="#main">Skip to the content</a>
 <header class="top">
   <a class="name" href="#main"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="var(--glass)" stroke="var(--ink)" stroke-width="3"/><path d="M3 18a13 13 0 0 0 26 0c-6-3-9 2-13 1S8 14 3 18z" fill="var(--t3)"/><circle cx="11" cy="22" r="2.6" fill="var(--t2)"/><circle cx="20" cy="24" r="2.6" fill="var(--t2)"/><circle cx="17" cy="10" r="3.4" fill="var(--t1)"/></svg>SPGD</a>
-  <nav aria-label="On this page"><a href="#undo">Undo the sum</a><a href="#studied">What is studied</a><a href="#code">Code</a></nav>
+  <nav aria-label="On this page"><a href="#undo">Mixture model</a><a href="#studied">Study design</a><a href="#code">Code and citation</a></nav>
   <a class="home" href="https://peterponyu.github.io/">Zeyu Fu</a>
   <button class="mode" type="button" data-theme-toggle aria-label="Light or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
 </header>
@@ -31,15 +31,15 @@
 <main id="main">
 <div class="hero">
   <div class="intro">
-    <h1>Which cells are in the spot?</h1>
-    <p>Many slides for spatial transcriptomics are covered with small capture areas, called spots. A spot reports the RNA of all cells that lie on it as one sum. SPGD estimates how much of each cell type is in that sum. The tissue here is a <b>drawing, not data</b>: point at a spot to look inside it.</p>
+    <h1>Cell-type deconvolution of tissue spots</h1>
+    <p>In spot-based spatial transcriptomics, a capture spot reports the RNA of all cells on it as one sum. SPGD estimates the share of each cell type in that sum. Point at a spot of the simulated tissue to see its cells.</p>
   </div>
   <figure class="tissue">
     <div class="slide">
       <canvas class="slide-section" aria-hidden="true"></canvas>
       <canvas class="slide-lens" tabindex="0" role="application" aria-label="Tissue section with capture spots. The arrow keys move the lens from spot to spot." aria-describedby="alt"></canvas>
     </div>
-    <figcaption id="alt"><span class="scale" aria-hidden="true"><i></i>100 µm</span><span><b>Drawing, not data:</b> a made-up piece of colon wall in the colours of a haematoxylin and eosin stain, with glands, a lymph follicle, a band of smooth muscle and small vessels. In the lens, the cells on the spot are coloured by type.</span></figcaption>
+    <figcaption id="alt"><span class="scale" aria-hidden="true"><i></i>100 µm</span><span><b>Illustration:</b> simulated colon wall in the colours of a haematoxylin and eosin stain, with glands, a lymph follicle, a band of smooth muscle and small vessels. In the lens, the cells on the spot are coloured by type.</span></figcaption>
     <p class="said" aria-live="polite"></p>
   </figure>
   <div class="read">
@@ -49,29 +49,29 @@
       <label><input type="radio" name="size" value="55" checked><b>55 µm</b><span>Visium</span><i aria-hidden="true"><u></u><u></u><u></u><u></u></i><small></small></label>
       <label><input type="radio" name="size" value="16"><b>16 µm</b><span>Visium HD</span><i aria-hidden="true"><u></u><u></u><u></u><u></u></i><small></small></label>
       <label><input type="radio" name="size" value="8"><b>8 µm</b><span>Visium HD</span><i aria-hidden="true"><u></u><u></u><u></u><u></u></i><small></small></label>
-      <p class="key">Types on these spots: <i>1</i><i>2</i><i>3</i><i>4 or more</i></p>
+      <p class="key">Cell types per spot: <i>1</i><i>2</i><i>3</i><i>4 or more</i></p>
     </fieldset>
-    <p class="told">26 cells lie on this 55 µm spot.</p>
-    <p class="heads"><span>What it reports</span><span>What it holds</span></p>
+    <p class="told">26 cells on this 55 µm spot.</p>
+    <p class="heads"><span>Signal of the spot</span><span>Cell-type shares</span></p>
     <div class="flow">
-      <ol class="genes" aria-label="Twelve genes that a spot reports"><li>EPCAM</li><li>CA1</li><li>MUC2</li><li>TFF3</li><li>PTPRC</li><li>CD3E</li><li>JCHAIN</li><li>MZB1</li><li>VIM</li><li>COL1A1</li><li>ACTA2</li><li>DES</li></ol>
+      <ol class="genes" aria-label="Twelve genes measured on a spot"><li>EPCAM</li><li>CA1</li><li>MUC2</li><li>TFF3</li><li>PTPRC</li><li>CD3E</li><li>JCHAIN</li><li>MZB1</li><li>VIM</li><li>COL1A1</li><li>ACTA2</li><li>DES</li></ol>
       <canvas aria-hidden="true"></canvas>
       <ul class="types"><li><button type="button" aria-pressed="false"><b>0 %</b><span>Absorptive cells</span></button></li><li><button type="button" aria-pressed="false"><b>0 %</b><span>Goblet cells</span></button></li><li><button type="button" aria-pressed="false"><b>0 %</b><span>Lymphocytes</span></button></li><li><button type="button" aria-pressed="false"><b>0 %</b><span>Plasma cells</span></button></li><li><button type="button" aria-pressed="false"><b>0 %</b><span>Fibroblasts</span></button></li><li><button type="button" aria-pressed="false"><b>0 %</b><span>Smooth muscle</span></button></li></ul>
     </div>
-    <p class="note">The bars on the left, here for twelve genes, are all that the instrument gives. The shares on the right have to be worked out from them. <b>All these numbers are made up</b>, like the tissue. Choose a type to find it there.</p>
+    <p class="note">Left: expression of twelve genes, summed over the spot. Right: the cell-type shares to be estimated. All values are simulated. Select a cell type to highlight it in the tissue.</p>
   </div>
 </div>
 
 <section class="glass violet" id="undo" aria-labelledby="h-undo">
   <div class="end">
-    <h2 id="h-undo">Undo the sum</h2>
-    <p>Every cell type uses its genes in its own proportions: its expression profile. For each gene, a spot reports about the sum of these profiles, weighted by the shares of the types.</p>
+    <h2 id="h-undo">Mixture model</h2>
+    <p>Each cell type has a characteristic expression profile. For each gene, the signal of a spot is approximately the sum of these profiles, weighted by the shares of the cell types.</p>
     <p class="formula" role="math" aria-label="y g is about the sum over all types k of p k times mu k g"><var>y</var><sub>g</sub> ≈ Σ<sub>k</sub> <var>p</var><sub>k</sub> <var>μ</var><sub>kg</sub></p>
-    <dl class="terms"><dt><var>y</var><sub>g</sub></dt><dd>report of the spot for gene <var>g</var></dd><dt><var>p</var><sub>k</sub></dt><dd>share of cell type <var>k</var> in the spot</dd><dt><var>μ</var><sub>kg</sub></dt><dd>expression of gene <var>g</var> in type <var>k</var></dd></dl>
+    <dl class="terms"><dt><var>y</var><sub>g</sub></dt><dd>signal of the spot for gene <var>g</var></dd><dt><var>p</var><sub>k</sub></dt><dd>share of cell type <var>k</var> in the spot</dd><dt><var>μ</var><sub>kg</sub></dt><dd>expression of gene <var>g</var> in type <var>k</var></dd></dl>
   </div>
   <div class="body hand">
-    <p>Deconvolution starts from the report <var>y</var> and the profiles <var>μ</var> and looks for the shares <var>p</var>. Try it with the spot under the lens: move the sliders until the colours just fill the frames.</p>
-    <fieldset class="knobs"><legend>Your mix</legend>
+    <p>Deconvolution estimates the shares <var>p</var> from the signal <var>y</var> and the profiles <var>μ</var>. For the selected spot, move the sliders until the coloured bars match the frames.</p>
+    <fieldset class="knobs"><legend>Cell-type shares</legend>
       <label><span>Absorptive cells</span><input type="range" min="0" max="100" step="any" value="16.7"><output></output></label>
       <label><span>Goblet cells</span><input type="range" min="0" max="100" step="any" value="16.7"><output></output></label>
       <label><span>Lymphocytes</span><input type="range" min="0" max="100" step="any" value="16.7"><output></output></label>
@@ -79,45 +79,45 @@
       <label><span>Fibroblasts</span><input type="range" min="0" max="100" step="any" value="16.7"><output></output></label>
       <label><span>Smooth muscle</span><input type="range" min="0" max="100" step="any" value="16.7"><output></output></label>
     </fieldset>
-    <div class="against"><h3>Its sum</h3>
+    <div class="against"><h3>Resulting signal</h3>
       <ol aria-hidden="true"><li>EPCAM<span></span></li><li>CA1<span></span></li><li>MUC2<span></span></li><li>TFF3<span></span></li><li>PTPRC<span></span></li><li>CD3E<span></span></li><li>JCHAIN<span></span></li><li>MZB1<span></span></li><li>VIM<span></span></li><li>COL1A1<span></span></li><li>ACTA2<span></span></li><li>DES<span></span></li></ol>
     </div>
-    <div class="score"><p>Off by <b class="off">0 %</b> of the signal.</p><p><button class="solve" type="button">Solve it</button><button class="again" type="button">Start again</button></p>
-      <p class="note">“Solve it” uses ordinary least squares without negative shares, a textbook method. It is not SPGD. The expression levels are made up.</p></div>
-    <div class="harder"><h3 id="limits">Real spots are harder</h3>
-      <ul><li>Related cell types share many genes, so different mixes can give nearly the same sum.</li><li>Only part of the RNA is caught. Rare types are easily lost in the noise.</li><li>The profiles come from another experiment, often from another technology and another person.</li></ul></div>
+    <div class="score"><p>Difference: <b class="off">0 %</b> of the signal.</p><p><button class="solve" type="button">Solve</button><button class="again" type="button">Reset</button></p>
+      <p class="note">“Solve” applies ordinary non-negative least squares to simulated expression levels. The SPGD estimator is in the <a href="#code">code archive</a>.</p></div>
+    <div class="harder"><h3 id="limits">Challenges in real tissue</h3>
+      <ul><li>Related cell types share many genes, so different mixtures can give similar signals.</li><li>Only part of the RNA is captured, and rare cell types may be hidden by noise.</li><li>Reference profiles often come from another technology and another donor.</li></ul></div>
   </div>
 </section>
 
 <section class="glass pink" id="studied" aria-labelledby="h-studied">
   <div class="end">
-    <h2 id="h-studied">What is studied</h2>
-    <p>How the estimated mix changes with</p>
-    <dl class="axes"><div><dt>platform</dt><dd>the technology that measured the tissue</dd></div><div><dt>compartment</dt><dd>the part of the tissue a spot lies in</dd></div><div><dt>mixing regime</dt><dd>how strongly the types are mixed in a spot</dd></div><div><dt>donor</dt><dd>the individual the tissue comes from</dd></div></dl>
+    <h2 id="h-studied">Study design</h2>
+    <p>The estimated composition is compared across</p>
+    <dl class="axes"><div><dt>platform</dt><dd>the technology used to measure the tissue</dd></div><div><dt>compartment</dt><dd>the tissue region of the spot</dd></div><div><dt>mixing regime</dt><dd>the degree of mixing of cell types in a spot</dd></div><div><dt>donor</dt><dd>the individual the tissue comes from</dd></div></dl>
   </div>
   <div class="body">
-    <p class="wide">SPGD estimates the cell-type mix of spots in tissue that was measured with three technologies. Each of them sees much finer than a 55 µm spot. SPGD needs no training, and it is used on these data without any tuning.</p>
+    <p class="wide">SPGD is applied to tissue measured with three technologies, each much finer than a 55 µm spot. It needs no training, and no parameter is tuned on these data.</p>
     <div class="seen">
-      <div><canvas aria-hidden="true"></canvas><h3>openST</h3><p>Barcoded capture points about 0.6 µm wide, on pieces of a sequencing flow cell, catch the RNA of all genes.</p></div>
-      <div><canvas aria-hidden="true"></canvas><h3>MERFISH</h3><p>Imaging. Single RNA molecules of a chosen list of genes are lit up and identified over several rounds of staining.</p></div>
-      <div><canvas aria-hidden="true"></canvas><h3>STARmap</h3><p>Imaging. The RNA of a chosen list of genes is copied inside a gel made from the tissue and sequenced in place.</p></div>
+      <div><canvas aria-hidden="true"></canvas><h3>openST</h3><p>Capture of the whole transcriptome on barcoded points about 0.6 µm wide, on pieces of a sequencing flow cell.</p></div>
+      <div><canvas aria-hidden="true"></canvas><h3>MERFISH</h3><p>Imaging of single RNA molecules of a selected gene panel over several rounds of staining.</p></div>
+      <div><canvas aria-hidden="true"></canvas><h3>STARmap</h3><p>In situ sequencing of a selected gene panel inside a gel made from the tissue.</p></div>
     </div>
-    <p class="note"><b>Drawings, not data:</b> the same made-up cells three times. The colour of a point is the cell type it speaks for.</p>
+    <p class="note"><b>Illustration:</b> the same simulated cells three times. The colour of a point is the cell type it indicates.</p>
   </div>
 </section>
 
 <section class="glass blue" id="code" aria-labelledby="h-code">
   <div class="end"><h2 id="h-code">Code and citation</h2></div>
   <div class="body">
-    <p class="wide">The code, the result tables and the figure scripts of SPGD are <a href="https://doi.org/10.5281/zenodo.21869990">archived on Zenodo</a> under the CC BY 4.0 licence. The archive does not contain the large raw files. This page is kept <a href="https://github.com/PeterPonyu/SPGD-site">on GitHub</a>.</p>
-    <p class="wide">SPGD has no article yet. Please cite the archive:</p>
+    <p class="wide">Code, result tables and figure scripts on Zenodo: <a href="https://doi.org/10.5281/zenodo.21869990">doi.org/10.5281/zenodo.21869990</a> (CC BY 4.0).</p>
+    <p class="wide">Citation:</p>
     <div class="cite"><p id="cite">Fu, Z. (2026). SPGD: a training-free, self-gating deconvolution method for spatial transcriptomics: code and result tables (version 1.0.1). Zenodo. https://doi.org/<wbr>10.5281/<wbr>zenodo.21869990</p><button class="copy" type="button">Copy</button></div>
-    <p class="wide">A second study, <a href="https://peterponyu.github.io/SPGD-TME-site/">SPGD-TME</a>, takes the question to tumour tissue.</p>
+    <p class="wide">Related study: <a href="https://peterponyu.github.io/SPGD-TME-site/">SPGD-TME, cell-type composition of tumour tissue</a>.</p>
   </div>
 </section>
 </main>
 
-<footer class="foot"><a href="https://peterponyu.github.io/">Zeyu Fu</a><a href="https://peterponyu.github.io/scportal/">SCPortal</a><a href="https://github.com/PeterPonyu/SPGD-site/tree/site-2026-12">Earlier version of this site</a><a href="fonts/OFL.txt">Licence of the fonts</a></footer>
+<footer class="foot"><a href="https://peterponyu.github.io/">Zeyu Fu</a><a href="https://peterponyu.github.io/scportal/">SCPortal</a><a href="https://github.com/PeterPonyu/SPGD-site">Source on GitHub</a><a href="https://github.com/PeterPonyu/SPGD-site/tree/site-2026-12">Earlier version of this site</a><a href="fonts/OFL.txt">Licence of the fonts</a></footer>
 <script src="tissue.js"></script>
 <script src="slide.js"></script>
 </body>

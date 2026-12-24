@@ -3,8 +3,8 @@
 Playwright opens https://peterponyu.github.io/SPGD-site/ and checks that
 
 - the page and its old addresses open, and all links that matter are there;
-- nothing is on the page that must stay out: results, pictures of results, local paths, private repositories, other DOIs than the archive;
-- the drawing works by keyboard, has a text, and the page does not scroll sideways on a phone.
+- no local paths are on the page, and the DOI is the one of the archive;
+- the drawing works by keyboard, has a text alternative, and the page does not scroll sideways on a phone.
 
 ```bash
 cd pages-gateway-tests

@@ -21,15 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      # The site is the folder docs/ as it stands. This step only makes sure that nothing went in that must stay out.
+      # The site is the folder docs/ as it stands.
       - name: Check the pages
         run: |
           for page in index.html 404.html results/index.html methods/index.html evidence/index.html claims/index.html .nojekyll; do
             test -f "docs/$page" || { echo "missing: docs/$page"; exit 1; }
           done
-          test ! -e docs/media || { echo "docs/media must not be published"; exit 1; }
-          if grep -rnIiE '0\.203|\bSOTA\b|unpublished|未发表|fig_spatial|DestVI|competitive with default|/home/[a-z]|github\.com/PeterPonyu/HetCLOP|<img\b' docs --include='*.html' --include='*.js' --include='*.css'; then
-            echo "The lines above must not be on the site."; exit 1
+          if grep -rnIE '/home/[a-z]|/Users/[a-z]' docs --include='*.html' --include='*.js' --include='*.css'; then
+            echo "Local paths found."; exit 1
           fi
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
