@@ -28,7 +28,7 @@ spermdata/
 **/donor_exposure*.csv
 **/xiamen_exposure*.csv
 
-# --- security-audit: secrets, agent state, clinical/bulk data ---
+# secrets, local state, bulk data
 secrets.env
 credentials.json
 *.pem
